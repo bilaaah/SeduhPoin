@@ -119,7 +119,6 @@ func NewRenderer() *Renderer {
 		"member_poin.html",
 		"member_riwayat.html",
 		"auth/login.html",
-		"auth/register.html",
 	}
 
 	base := "templates"

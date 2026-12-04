@@ -10,9 +10,7 @@ import (
 
 type AuthForm struct {
 	User  model.User
-	Nama  string
 	Email string
-	Role  string
 	Error string
 }
 
@@ -20,47 +18,6 @@ type AuthHandler struct {
 	Svc          *service.AuthService
 	View         *Renderer
 	CookieSecure bool
-}
-
-func (h *AuthHandler) FormRegister(w http.ResponseWriter, r *http.Request) {
-	h.View.Tampil(w, "auth/register.html", AuthForm{Role: "MEMBER"})
-}
-
-func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-	f := AuthForm{
-		Nama:  r.PostFormValue("nama"),
-		Email: r.PostFormValue("email"),
-		Role:  "MEMBER",
-	}
-
-	err := h.Svc.Register(
-		r.Context(),
-		f.Nama,
-		f.Email,
-		r.PostFormValue("password"),
-		"MEMBER",
-	)
-
-	var ve *service.ValidasiError
-
-	switch {
-	case err == nil:
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-
-	case errors.As(err, &ve):
-		f.Error = ve.Pesan
-
-	case errors.Is(err, model.ErrEmailTerpakai):
-		f.Error = "Email sudah terdaftar"
-
-	default:
-		gagal(w, err)
-		return
-	}
-
-	w.WriteHeader(http.StatusBadRequest)
-	h.View.Tampil(w, "auth/register.html", f)
 }
 
 func (h *AuthHandler) FormLogin(w http.ResponseWriter, r *http.Request) {

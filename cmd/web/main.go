@@ -101,10 +101,6 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /login", authH.FormLogin)
 	mux.HandleFunc("POST /login", authH.Login)
-	// Registrasi dinonaktifkan: akun dikelola terpusat oleh Admin/Kedai
-	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-	})
 
 	mux.Handle("/", authMw.RequireLogin(privat))
 

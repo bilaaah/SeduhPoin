@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"net/mail"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
@@ -12,48 +11,9 @@ import (
 	"github.com/bilaaah/SeduhPoin/internal/repository"
 )
 
-type ValidasiError struct {
-	Pesan string
-}
-
-func (e *ValidasiError) Error() string {
-	return e.Pesan
-}
-
 type AuthService struct {
 	Users    *repository.UserRepo
 	Sessions *repository.SessionRepo
-}
-
-func (s *AuthService) Register(ctx context.Context, nama, email, password, role string) error {
-	nama = strings.TrimSpace(nama)
-	email = strings.ToLower(strings.TrimSpace(email))
-	role = strings.ToUpper(strings.TrimSpace(role))
-
-	if nama == "" {
-		return &ValidasiError{"Nama wajib diisi"}
-	}
-
-	if _, err := mail.ParseAddress(email); err != nil {
-		return &ValidasiError{"Format email tidak valid"}
-	}
-
-	if len(password) < 8 || len(password) > 72 {
-		return &ValidasiError{"Password 8 sampai 72 karakter"}
-	}
-
-	if role != "ADMIN" && role != "KASIR" && role != "MEMBER" {
-		return &ValidasiError{"Peran (role) tidak valid. Pilih ADMIN, KASIR, atau MEMBER"}
-	}
-
-	hash, err := bcrypt.GenerateFromPassword(
-		[]byte(password), bcrypt.DefaultCost)
-
-	if err != nil {
-		return err
-	}
-
-	return s.Users.Tambah(ctx, nama, email, string(hash), role)
 }
 
 // Login mengembalikan token session baru jika email dan password cocok.

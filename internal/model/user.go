@@ -3,8 +3,7 @@ package model
 import "errors"
 
 var (
-	ErrEmailTerpakai = errors.New("email sudah terdaftar")
-	ErrLoginGagal    = errors.New("email atau password salah")
+	ErrLoginGagal = errors.New("email atau password salah")
 )
 
 // User tidak memuat password hash,
